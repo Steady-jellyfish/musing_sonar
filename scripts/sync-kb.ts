@@ -81,11 +81,11 @@ function extractId(url: string): string {
 
 // 각 테이블별 동기화
 type SyncTarget = { table: string; titleCol: string };
+// misjudgment_history는 situation/should_have_checked에 이미 데이터가 있으므로 제외
 const targets: SyncTarget[] = [
-  { table: "coding_rules",        titleCol: "rule_id" },
-  { table: "cms_process",         titleCol: "name" },
-  { table: "table_dictionary",    titleCol: "table_name" },
-  { table: "misjudgment_history", titleCol: "name" },
+  { table: "coding_rules",     titleCol: "rule_id" },
+  { table: "cms_process",      titleCol: "name" },
+  { table: "table_dictionary", titleCol: "table_name" },
 ];
 
 let total = 0;
@@ -107,10 +107,13 @@ for (const { table, titleCol } of targets) {
       db.prepare(`UPDATE "${table}" SET content = ?, synced_at = datetime('now') WHERE id = ?`)
         .run(content || null, row.id);
 
-      // FTS 갱신
+      // FTS 갱신: FTS5는 UPDATE 미지원 → DELETE + INSERT
+      db.prepare(`DELETE FROM kb_fts WHERE source_table = ? AND source_id = ?`)
+        .run(table, row.id);
       db.prepare(`
-        UPDATE kb_fts SET content = ? WHERE source_table = ? AND source_id = ?
-      `).run(content || "", table, row.id);
+        INSERT INTO kb_fts (title, tags, content, source_table, source_id, notion_url)
+        VALUES (?, '', ?, ?, ?, ?)
+      `).run(row.title, content || "", table, row.id, row.notion_url);
 
       console.log(`  ✅ ${row.title}`);
       synced++;
