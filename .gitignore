@@ -83,6 +83,11 @@ out
 dist
 .output
 
+# Knowledge Base SQLite (init-kb로 생성, Notion 데이터 포함)
+knowledge-base/kb.sqlite
+knowledge-base/kb.sqlite-wal
+knowledge-base/kb.sqlite-shm
+
 # Gatsby files & ERP Git 저장소 캐시 (ERP_GIT_CACHE_DIR 기본 경로: .cache/repos/)
 .cache/
 # Comment in the public line in if your project uses Gatsby and not Next.js

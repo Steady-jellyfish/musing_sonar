@@ -8,6 +8,8 @@
     "dev": "tsx src/index.ts",
     "dev:test": "tsx src/dev-runner.ts",
     "dev:kb": "tsx src/mcp-servers/knowledge-base/index.ts",
+    "init-kb": "tsx scripts/init-kb.ts",
+    "sync-kb": "tsx scripts/sync-kb.ts",
     "dev:member": "tsx src/mcp-servers/member-db/index.ts",
     "dev:history": "tsx src/mcp-servers/history/index.ts",
     "dev:erp-git": "tsx src/mcp-servers/erp-git/index.ts",
@@ -25,12 +27,15 @@
     "@fastify/type-provider-typebox": "^6.1.0",
     "@modelcontextprotocol/sdk": "^1.12.1",
     "@sinclair/typebox": "^0.34.52",
+    "better-sqlite3": "^13.2.0",
     "dotenv": "^16.4.5",
     "fastify": "^5.12.5",
     "mysql2": "^3.24.4",
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@notionhq/client": "^5.34.0",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.5.1",
     "tsx": "^4.19.1",
     "typescript": "^5.5.4"
