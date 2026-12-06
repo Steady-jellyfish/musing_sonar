@@ -23,11 +23,7 @@
       "command": "cmd",
       "args": ["/c", "npx", "tsx", "src/mcp-servers/knowledge-base/index.ts"],
       "env": {
-        "KB_DB_HOST": "${KB_DB_HOST}",
-        "KB_DB_PORT": "${KB_DB_PORT}",
-        "KB_DB_NAME": "${KB_DB_NAME}",
-        "KB_DB_USER": "${KB_DB_USER}",
-        "KB_DB_PASSWORD": "${KB_DB_PASSWORD}"
+        "KB_SQLITE_PATH": "${KB_SQLITE_PATH}"
       }
     },
     "member-db": {
