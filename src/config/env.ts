@@ -10,7 +10,7 @@ export const env = {
   claudeModel: process.env.CLAUDE_MODEL ?? "claude-haiku-4-5-20251001",
   claudeMaxToolLoops: Number(process.env.CLAUDE_MAX_TOOL_LOOPS ?? 15),
   claudeMaxTurns: Number(process.env.CLAUDE_MAX_TURNS ?? 30),
-  claudeTimeoutMs: Number(process.env.CLAUDE_TIMEOUT_MS ?? 30000),
+  claudeTimeoutMs: Number(process.env.CLAUDE_TIMEOUT_MS ?? 90000),
 
   useMockContext: process.env.USE_MOCK_CONTEXT === "true",
   enableSandbox: process.env.ENABLE_SANDBOX === "true",

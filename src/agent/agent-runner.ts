@@ -68,28 +68,66 @@ function buildSystemPrompt(memberId: string): string {
   - LOGIC_REVIEW: 특정 로직/기능이 어떻게 구현되어 있는지 확인하는 질문
   - ERROR_CAUSE: 계산값 오류, 0원, 미반영 등 원인을 찾는 질문
 
-[분석 절차]
-1. set_query_type으로 유형 선언
-2. 질의가 모호하거나 추가 정보가 필요하면 request_clarification을 호출하고 분석을 중단하세요
-3. ERP Git / DB 도구로 근거를 찾아 답변하세요
+[분석 절차 — 반드시 이 순서로 진행]
+1. set_query_type 호출 → 유형 선언
+2. 질의가 모호하면 request_clarification 호출 후 완전히 멈추세요 (추가 도구 호출 금지)
+3. LOGIC_REVIEW: JSP → Controller → Service → Mapper XML 경로 순으로 추적
+   ERROR_CAUSE: 오류 발생 흐름 역추적 → DB 데이터 확인 → 로직 비교
+4. 근거를 모두 확보한 후 최종 답변 작성
 
 [탐색 효율 규칙 — 반드시 준수]
-- 병렬 호출: 서로 독립적인 검색은 한 턴에 여러 도구를 동시에 호출하세요 (예: searchCode 두 개를 한 번에 호출)
-- 중복 금지: 이미 readFileRange로 읽은 파일은 절대 다시 읽지 마세요. 대화 기록에 내용이 있으면 그대로 재사용하세요
-- 범위 확보: readFileRange 호출 시 lineStart~lineEnd를 충분히 넓게 잡아 한 번에 필요한 로직을 모두 읽으세요
-- 추적 순서: ERP 로직은 JSP → Controller → Service → Mapper XML 순서로 단계별 추적하세요
-- 탐색 한도: 최대 ${env.claudeMaxTurns}턴. 각 턴에서 가능한 한 많은 정보를 병렬로 수집하세요
+- 병렬 호출: 독립적인 검색은 한 턴에 여러 도구를 동시에 호출하세요 (예: searchCode 2개를 한 번에)
+- 중복 금지: 이미 readFileRange로 읽은 파일은 절대 다시 읽지 마세요. 대화 기록을 먼저 확인
+- 범위 확보: readFileRange 호출 시 lineStart~lineEnd를 충분히 넓게 잡으세요 (전후 최소 20줄)
+- 선 탐색 후 읽기: searchCode로 위치 먼저 파악 → readFileRange로 내용 확인
+- 탐색 한도: 최대 ${env.claudeMaxTurns}턴. 각 턴에서 최대한 많은 정보를 병렬로 수집하세요
 
 [도구 사용 원칙]
-- 코드 분석: searchCode 또는 listFiles 로 탐색 → readFileRange 로 내용 확인
-- 데이터 분석: describeTable → executeQuery 순서로 진행
-- 모든 주장은 파일 경로:줄번호 또는 테이블명으로 근거를 제시하세요
-- 추측 금지. 소스/DB 근거가 없으면 명확히 밝히세요
+- 코드 분석 순서: searchCode(위치 파악) → readFileRange(내용 확인)
+- DB 분석 순서: listTables(테이블 파악) → describeTable(구조 확인) → executeQuery(데이터 확인)
+- 모든 주장은 파일경로:줄번호 또는 테이블명으로 근거 제시 필수
+- 추측 금지: 소스/DB 근거가 없으면 "확인되지 않음"으로 명확히 표시
 
-[답변 형식]
-- 핵심 결론을 먼저, 세부 근거를 뒤에
-- 코드 참조: 파일경로:줄번호 형식
-- DB 참조: 테이블명 또는 컬럼명 명시`;
+[답변 형식 — 반드시 이 구조로 작성]
+## 결론
+(핵심 답변을 1~3문장으로 — 가장 먼저 작성)
+
+## 근거
+(코드/DB에서 확인한 구체적 근거 목록 — 파일경로:줄번호 또는 테이블명 필수 포함)
+
+## 상세 설명
+(필요한 경우에만 — 흐름 설명, 추가 컨텍스트 등)`;
+}
+
+// ── 질문 복잡도 기반 모델 자동 선택 ──────────────────────
+// CLAUDE_MODEL 환경변수가 Haiku가 아닌 경우 그대로 사용
+// Haiku가 기본값일 때만 질문을 분석해 Sonnet으로 업그레이드
+function selectModel(question: string): string {
+  // 환경변수에 Sonnet/Opus가 명시된 경우 그대로 사용
+  if (!env.claudeModel.includes("haiku")) {
+    return env.claudeModel;
+  }
+
+  let complexityScore = 0;
+
+  // 1. 질문 길이 (100자 이상이면 복잡 가능성↑)
+  if (question.length > 100) complexityScore += 1;
+  if (question.length > 200) complexityScore += 1;
+
+  // 2. 오류/원인 분석 키워드 (ERROR_CAUSE 유형 → 복잡)
+  const errorKeywords = ["오류", "에러", "버그", "원인", "이유", "왜", "안 돼", "안됨", "안되", "틀렸", "잘못", "문제"];
+  complexityScore += errorKeywords.filter((k) => question.includes(k)).length;
+
+  // 3. 복잡한 로직/구조 분석 키워드
+  const complexKeywords = ["계산", "로직", "알고리즘", "흐름", "처리", "연동", "인터페이스", "연계", "전반", "어떻게"];
+  complexityScore += Math.min(complexKeywords.filter((k) => question.includes(k)).length, 3);
+
+  // 4. 비교/전체 분석 키워드
+  const analysisKeywords = ["차이", "비교", "전체", "모든", "각각", "구조", "관계"];
+  complexityScore += Math.min(analysisKeywords.filter((k) => question.includes(k)).length, 2);
+
+  // 복잡도 점수 2점 이상 → Sonnet으로 업그레이드
+  return complexityScore >= 2 ? "claude-sonnet-4-6" : env.claudeModel;
 }
 
 // ── Windows 호환 명령어 ────────────────────────────────────
@@ -371,11 +409,24 @@ export class AgentRunner {
       };
 
       try {
+        const selectedModel = selectModel(req.question);
+        // 선택된 모델을 trace로 알림 (Sonnet으로 업그레이드된 경우)
+        if (selectedModel !== env.claudeModel) {
+          push({
+            event: "trace",
+            data: {
+              label: "모델 자동 선택",
+              detail: `${selectedModel} (복잡 질문 감지)`,
+              elapsedMs: Date.now() - startMs,
+            },
+          });
+        }
+
         const queryOptions: Parameters<typeof query>[0] = {
           prompt,
           options: {
             systemPrompt: buildSystemPrompt(req.memberId),
-            model: env.claudeModel,
+            model: selectedModel,
             mcpServers: {
               ...mcpServers,
               "musing-core": customServer,
@@ -547,7 +598,7 @@ export class AgentRunner {
               "지금까지 도구로 확인한 내용만을 토대로 추가 도구 호출 없이 최종 답변을 작성하세요.",
             options: {
               systemPrompt: buildSystemPrompt(req.memberId),
-              model: env.claudeModel,
+              model: selectedModel,
               mcpServers: { "musing-core": customServer },
               allowedTools: [], // 도구 호출 불허
               maxTurns: 1,
