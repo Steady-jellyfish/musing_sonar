@@ -26,28 +26,6 @@
         "KB_SQLITE_PATH": "${KB_SQLITE_PATH}"
       }
     },
-    "member-db": {
-      "command": "cmd",
-      "args": ["/c", "npx", "tsx", "src/mcp-servers/member-db/index.ts"],
-      "env": {
-        "MEMBER_DB_HOST": "${MEMBER_DB_HOST}",
-        "MEMBER_DB_PORT": "${MEMBER_DB_PORT}",
-        "MEMBER_DB_NAME": "${MEMBER_DB_NAME}",
-        "MEMBER_DB_USER": "${MEMBER_DB_USER}",
-        "MEMBER_DB_PASSWORD": "${MEMBER_DB_PASSWORD}"
-      }
-    },
-    "history": {
-      "command": "cmd",
-      "args": ["/c", "npx", "tsx", "src/mcp-servers/history/index.ts"],
-      "env": {
-        "HISTORY_DB_HOST": "${HISTORY_DB_HOST}",
-        "HISTORY_DB_PORT": "${HISTORY_DB_PORT}",
-        "HISTORY_DB_NAME": "${HISTORY_DB_NAME}",
-        "HISTORY_DB_USER": "${HISTORY_DB_USER}",
-        "HISTORY_DB_PASSWORD": "${HISTORY_DB_PASSWORD}"
-      }
-    },
     "notion": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@notionhq/notion-mcp-server"],
