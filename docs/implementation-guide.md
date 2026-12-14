@@ -228,8 +228,6 @@ curl -X POST http://localhost:3000/cancel \
 | `ERP_GIT_URL` | Git MCP 서버 미연결 (코드 탐색 불가) | Git MCP 서버 자동 연결 |
 | `ERP_DB_HOST` + `ERP_DB_NAME` + `ERP_DB_USER` | DB MCP 서버 미연결 (DB 조회 불가) | DB MCP 서버 자동 연결 |
 | `USE_MOCK_CONTEXT` = `true` | — | 시스템 프롬프트에 Mock 데이터 주입 (개발 테스트용) |
-| `ENABLE_SANDBOX` = `true` | — | `GET /pompompurin` 라우트 활성화 |
-
 **MCP 서버 없이 테스트 시**: Claude가 답변을 생성하려 하지만 코드/DB 근거를 찾지 못해 "근거를 찾을 수 없습니다" 형태로 응답합니다. API 자체는 정상 동작합니다.
 
 ---

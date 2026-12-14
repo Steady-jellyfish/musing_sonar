@@ -35,8 +35,6 @@ export interface SessionState {
   agentSessionId?: string;
   /** waiting_input 상태일 때의 미결 질문 목록 */
   pendingQuestions?: ClarificationQuestion[];
-  /** waiting_input 상태일 때의 trace 스냅샷 */
-  pendingTrace?: TraceEntry[];
   /** 엔진이 판별한 질의 유형 */
   queryType?: "LOGIC_REVIEW" | "ERROR_CAUSE";
   status: "active" | "waiting_input" | "done" | "failed";

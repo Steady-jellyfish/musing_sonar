@@ -146,7 +146,6 @@ tags: [
   { name: "inquiry", description: "문의 처리 엔드포인트" },
   { name: "process", description: "질의 처리 (Agent SDK)" },   // ← 추가
   { name: "system", description: "시스템 상태" },
-  { name: "sandbox", description: "과제용 sandbox 엔드포인트" },
 ],
 ```
 
