@@ -353,12 +353,12 @@ export class AgentRunner {
       mcpServers["erp-db"] = {
         ...erpDbCmd,
         env: {
-          ERP_DB_HOST: env.erpDb.host,
-          ERP_DB_PORT: String(env.erpDb.port),
-          ERP_DB_NAME: env.erpDb.name,
-          ERP_DB_USER: env.erpDb.user,
-          ERP_DB_PASSWORD: env.erpDb.password,
-          ERP_DB_QUERY_TIMEOUT_MS: String(env.dbQueryTimeoutMs),
+          DB_HOST: env.erpDb.host,
+          DB_PORT: String(env.erpDb.port),
+          DB_NAME: env.erpDb.name,
+          DB_USER: env.erpDb.user,
+          DB_PASSWORD: env.erpDb.password,
+          DB_QUERY_TIMEOUT_MS: String(env.dbQueryTimeoutMs),
         },
       };
     }
