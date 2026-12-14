@@ -5,8 +5,7 @@
  * 2. Fastify 앱 시작
  * 3. SIGINT/SIGTERM 핸들러로 graceful shutdown
  *
- * Agent SDK 전환 이후에는 MCP 서버 연결을 AgentRunner가 요청 단위로 처리하므로
- * 별도의 초기화(orchestrator.initialize) 가 필요 없습니다.
+ * MCP 서버 연결은 AgentRunner가 요청 단위로 처리합니다.
  */
 
 import { buildApp } from "./server/app.js";

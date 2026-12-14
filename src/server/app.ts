@@ -2,9 +2,7 @@ import Fastify from "fastify";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
-import { inquiryRoutes } from "./routes/inquiry.js";
 import { processRoutes } from "./routes/process.js";
-import { env } from "../config/env.js";
 
 /**
  * Fastify 앱 인스턴스를 생성하고 플러그인·라우트를 등록합니다.
@@ -26,9 +24,7 @@ export async function buildApp() {
       },
       tags: [
         { name: "process", description: "질의 처리 (Front API 스펙)" },
-        { name: "inquiry", description: "문의 처리 (Orchestrator 경로)" },
         { name: "system", description: "시스템 상태" },
-        { name: "sandbox", description: "과제용 sandbox 엔드포인트" },
       ],
     },
   });
@@ -40,14 +36,6 @@ export async function buildApp() {
 
   // ── 라우트 등록 ─────────────────────────────────────
   await app.register(processRoutes);   // POST /process, POST /cancel, GET /health
-  await app.register(inquiryRoutes);   // GET /health/system, POST /api/v1/inquiry
-
-  // ── Sandbox 라우트 (ENABLE_SANDBOX=true 일 때만) ───
-  if (env.enableSandbox) {
-    const { sandboxRoutes } = await import("../sandbox/pompompurin.route.js");
-    await app.register(sandboxRoutes);
-    process.stderr.write("INFO [server] sandbox 라우트 활성화됨 (GET /pompompurin)\n");
-  }
 
   return app;
 }

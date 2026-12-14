@@ -209,7 +209,6 @@ export class AgentRunner {
     const references: Reference[] = [];
     let filesRead = 0;
     let dbQueries = 0;
-    let totalTokens = 0;
     /** 현재까지 완료된 LLM 턴 수 (message_start 기준) */
     let turnCount = 0;
     /** 현재까지 완료된 도구 호출 횟수 */
@@ -353,12 +352,12 @@ export class AgentRunner {
       mcpServers["erp-db"] = {
         ...erpDbCmd,
         env: {
-          ERP_DB_HOST: env.erpDb.host,
-          ERP_DB_PORT: String(env.erpDb.port),
-          ERP_DB_NAME: env.erpDb.name,
-          ERP_DB_USER: env.erpDb.user,
-          ERP_DB_PASSWORD: env.erpDb.password,
-          ERP_DB_QUERY_TIMEOUT_MS: String(env.dbQueryTimeoutMs),
+          DB_HOST: env.erpDb.host,
+          DB_PORT: String(env.erpDb.port),
+          DB_NAME: env.erpDb.name,
+          DB_USER: env.erpDb.user,
+          DB_PASSWORD: env.erpDb.password,
+          DB_QUERY_TIMEOUT_MS: String(env.dbQueryTimeoutMs),
         },
       };
     }
@@ -462,15 +461,7 @@ export class AgentRunner {
           if (message && typeof message === "object") {
             const msg = message as Record<string, unknown>;
 
-            // ── [DUMP] SDK 메시지 덤프 (턴 경계 확인용) ──────
-            // msg.type과 msg.event?.type을 함께 출력합니다.
-            // stream_event 하위 이벤트 타입까지 확인할 수 있습니다.
             const evtObj = msg.event as Record<string, unknown> | undefined;
-            console.log(
-              `[sdk-msg] type=${String(msg.type ?? "-")}` +
-              ` event.type=${String(evtObj?.type ?? "-")}` +
-              ` t=${Date.now() - startMs}ms`
-            );
 
             // ── Agent SDK 세션 ID 캡처 (resume에 사용) ────────
             if (msg.type === "system" && msg.subtype === "init" && msg.session_id) {

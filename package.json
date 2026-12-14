@@ -6,18 +6,13 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsx src/index.ts",
-    "dev:test": "tsx src/dev-runner.ts",
     "dev:kb": "tsx src/mcp-servers/knowledge-base/index.ts",
     "init-kb": "tsx scripts/init-kb.ts",
     "sync-kb": "tsx scripts/sync-kb.ts",
-    "dev:member": "tsx src/mcp-servers/member-db/index.ts",
-    "dev:history": "tsx src/mcp-servers/history/index.ts",
     "dev:erp-git": "tsx src/mcp-servers/erp-git/index.ts",
     "dev:erp-db": "tsx src/mcp-servers/erp-db/index.ts",
     "start": "node dist/index.js",
-    "start:kb": "node dist/mcp-servers/knowledge-base/index.js",
-    "start:member": "node dist/mcp-servers/member-db/index.js",
-    "start:history": "node dist/mcp-servers/history/index.js"
+    "start:kb": "node dist/mcp-servers/knowledge-base/index.js"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.289",

@@ -340,7 +340,7 @@ server.tool(
 );
 
 // ── 서버 시작 ─────────────────────────────────────────────
-const missingVars = ["ERP_DB_HOST", "ERP_DB_NAME", "ERP_DB_USER", "ERP_DB_PASSWORD"]
+const missingVars = ["DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD"]
   .filter((k) => !process.env[k]);
 
 if (missingVars.length > 0) {

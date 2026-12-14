@@ -146,3 +146,6 @@ knowledge-base/kb.sqlite-shm
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Claude
+.omc

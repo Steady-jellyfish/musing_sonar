@@ -8,12 +8,7 @@ export const env = {
 
   anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
   claudeModel: process.env.CLAUDE_MODEL ?? "claude-haiku-4-5-20251001",
-  claudeMaxToolLoops: Number(process.env.CLAUDE_MAX_TOOL_LOOPS ?? 15),
   claudeMaxTurns: Number(process.env.CLAUDE_MAX_TURNS ?? 30),
-  claudeTimeoutMs: Number(process.env.CLAUDE_TIMEOUT_MS ?? 90000),
-
-  useMockContext: process.env.USE_MOCK_CONTEXT === "true",
-  enableSandbox: process.env.ENABLE_SANDBOX === "true",
 
   gitCacheDir: process.env.GIT_CACHE_DIR ?? "./.cache/repos",
 
@@ -31,29 +26,5 @@ export const env = {
     name: process.env.HANWHA_ERP_DB_NAME ?? "",
     user: process.env.HANWHA_ERP_DB_USER ?? "",
     password: process.env.HANWHA_ERP_DB_PASSWORD ?? "",
-  },
-
-  memberDb: {
-    host: process.env.MEMBER_DB_HOST ?? "localhost",
-    port: Number(process.env.MEMBER_DB_PORT ?? 5432),
-    name: process.env.MEMBER_DB_NAME ?? "member_db",
-    user: process.env.MEMBER_DB_USER ?? "",
-    password: process.env.MEMBER_DB_PASSWORD ?? "",
-  },
-
-  knowledgeBase: {
-    host: process.env.KB_DB_HOST ?? "localhost",
-    port: Number(process.env.KB_DB_PORT ?? 5432),
-    name: process.env.KB_DB_NAME ?? "knowledge_base",
-    user: process.env.KB_DB_USER ?? "",
-    password: process.env.KB_DB_PASSWORD ?? "",
-  },
-
-  history: {
-    host: process.env.HISTORY_DB_HOST ?? "localhost",
-    port: Number(process.env.HISTORY_DB_PORT ?? 5432),
-    name: process.env.HISTORY_DB_NAME ?? "history_db",
-    user: process.env.HISTORY_DB_USER ?? "",
-    password: process.env.HISTORY_DB_PASSWORD ?? "",
   },
 } as const;

@@ -28,16 +28,3 @@ export interface RepoStatus {
   /** 경고 메시지 (stale/missing 시) */
   warning?: string;
 }
-
-/** getRepoForRequest() 반환 타입 */
-export interface RepoLookupResult {
-  config: RepoConfig;
-  status: RepoStatus;
-  /** 저장소 로컬 캐시 경로 */
-  localPath: string;
-  /**
-   * 캐시 디렉토리 존재 여부.
-   * syncing 중에도 이전 캐시가 있으면 정상 처리할 수 있습니다.
-   */
-  hasCache: boolean;
-}
