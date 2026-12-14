@@ -6,7 +6,6 @@
  * - 실패 시 설정된 간격·횟수로 재시도
  * - 최종 실패: 캐시 있으면 "stale", 없으면 "missing"
  * - 상태 전환 시(synced↔stale/missing) notify() 호출 (요청마다 중복 호출하지 않음)
- * - memberId + targetSystem → 저장소 정보 조회 제공
  *
  * Git 실행 환경:
  * - GIT_TERMINAL_PROMPT=0: 인증 프롬프트 비활성화 → 실패 시 즉시 오류 반환
@@ -22,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { env } from "../config/env.js";
-import type { RepoConfig, RepoLookupResult, RepoStatus, RepoSyncStatus } from "./types.js";
+import type { RepoConfig, RepoStatus } from "./types.js";
 import { notify } from "./notify.js";
 
 const execFileAsync = promisify(execFile);
@@ -230,36 +229,6 @@ class RepoSyncManager {
   //     );
   //   }, intervalMs);
   // }
-
-  // ── 조회 ──────────────────────────────────────────────────
-
-  /**
-   * memberId + targetSystem 조합으로 저장소 정보를 반환합니다.
-   * 매칭되는 저장소가 없으면 null을 반환합니다.
-   */
-  getRepoForRequest(memberId: string, system: string): RepoLookupResult | null {
-    const config = this.repos.find(
-      (r) => r.memberId === memberId && r.system === system
-    );
-    if (!config) return null;
-
-    const status = this.statuses.get(config.id) ?? {
-      id: config.id,
-      description: config.description,
-      status: "missing" as RepoSyncStatus,
-      warning: "상태 정보를 찾을 수 없습니다.",
-    };
-
-    const localPath = path.resolve(this.cacheDir, config.id);
-    const hasCache = existsSync(localPath);
-
-    return { config, status, localPath, hasCache };
-  }
-
-  /** /health에 노출할 저장소별 동기화 상태 목록 */
-  getStatuses(): RepoStatus[] {
-    return [...this.statuses.values()];
-  }
 
   // ── 내부: 상태 업데이트 + notify 중복 방지 ────────────────
 

@@ -6,7 +6,6 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsx src/index.ts",
-    "dev:test": "tsx src/dev-runner.ts",
     "dev:kb": "tsx src/mcp-servers/knowledge-base/index.ts",
     "init-kb": "tsx scripts/init-kb.ts",
     "sync-kb": "tsx scripts/sync-kb.ts",
