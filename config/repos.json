@@ -6,5 +6,13 @@
     "urlEnv": "HANWHA_ERP_GIT_URL",
     "branchEnv": "HANWHA_ERP_GIT_BRANCH",
     "description": "한화라이프랩 ERP 메인 저장소"
+  },
+  {
+    "id": "hanwha-cms",
+    "memberId": "HANWHA_LIFELAB",
+    "system": "CMS",
+    "urlEnv": "HANWHA_CMS_GIT_URL",
+    "branchEnv": "HANWHA_CMS_GIT_BRANCH",
+    "description": "한화라이프랩 CMS 메인 저장소"
   }
 ]
