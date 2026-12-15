@@ -1,0 +1,159 @@
+name: Discord PR Notification
+
+on:
+  pull_request:
+    types: [opened, closed, synchronize]
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [ created ]
+
+jobs:
+  discord_notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord Notification
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PR_TITLE: "${{ github.event.pull_request.title }}"
+          PR_USER: "${{ github.event.pull_request.user.login }}"
+          PR_URL: "${{ github.event.pull_request.html_url }}"
+          COMMIT_USER: "${{ github.event.sender.login }}"
+          ISSUE_TITLE: "${{ github.event.issue.title }}"
+          REVIEW_USER: "${{ github.event.review.user.login }}"
+          COMMENT_USER: "${{ github.event.comment.user.login }}"
+          ISSUE_URL: "${{ github.event.issue.html_url }}"
+          REVIEW_BODY: "${{ github.event.review.body }}"
+          COMMENT_BODY: "${{ github.event.comment.body }}"
+        run: |
+          MESSAGE=""
+          # Issue 열릴 때
+          if [[ "${{ github.event_name }}" == "issues" && "${{ github.event.action }}" == "opened" ]]; then
+            ISSUE_TITLE_VAR="${{ github.event.issue.title }}"
+            ISSUE_USER="${{ github.event.issue.user.login }}"
+            ISSUE_URL_VAR="${{ github.event.issue.html_url }}"
+            MESSAGE="\
+          ## :incoming_envelope: 새 이슈가 접수됐습니다!\n\
+          \n\
+          　　✉━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✉\n\
+          　　　FROM　: \`${ISSUE_USER}\`\n\
+          　　　SUBJ　: \`${ISSUE_TITLE_VAR}\`\n\
+          　　　LINK　: 🔗 [이슈 바로가기](<${ISSUE_URL_VAR}>)\n\
+          　　✉━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✉\n\
+          \n\
+          　　　　∧＿＿∧\n\
+          　　　(　　　・з・　)=つ──☆ . * . ☆ . * . ★\n\
+           　 　　/　　　　/　　　　　　　★ . * . ☆\n\
+          　　　(＿＿ノ＿）"
+          fi
+
+          # Pull Request 열릴 때
+          if [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.action }}" == "opened" ]]; then
+            STRING="${PR_TITLE}" # PR 제목을 예시로 사용
+            LENGTH=$(( ${#STRING} / 3 + 2 )) # 문자열의 길이 구하기
+            DIVIDER_TOP_CHAR=" ͡ ◜◝"
+            DIVIDER_TOP=$(printf "%0.s$DIVIDER_TOP_CHAR" $(seq 1 $LENGTH))
+            DIVIDER_BOTTOM_CHAR=" ͜ ◟◞"
+            DIVIDER_BOTTOM=$(printf "%0.s$DIVIDER_BOTTOM_CHAR" $(seq 1 $LENGTH))
+            MESSAGE="\
+          ## :rocket: 새로운 Pull Request!\n\
+          ╭ ◜◝ ${DIVIDER_TOP}╮\n\
+          (\n\
+          (  · 제목: \`${PR_TITLE}\`\n\
+          (  · 작성자: \`${PR_USER}\`\n\
+          (  · 🔗 [PR 바로가기](<${PR_URL}>)\n\
+          (\n\
+          ╰ ◟◞ ${DIVIDER_BOTTOM}╯\n\
+          O\n\
+          °\n\
+             ( ◔‸◔)\n\
+          ＿(__つ/￣￣￣/＿"
+          fi
+          
+          # Pull Request에 commit이 올라왔을 때
+          if [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.action }}" == "synchronize" ]]; then
+            MESSAGE="\
+          ## :fist: Commit Push!\n\
+          ￣￣￣￣￣￣￣￣|\n\
+          \`${COMMIT_USER}\` Lv.5　  |\n\
+             HP⊆＝＝＝⊇　  |┌(┌＾o＾)┐ < (\`${PR_TITLE}\`)\n\
+          ￣￣￣￣￣￣￣￣\n\
+          \n\
+           ／￣￣￣＼\n\
+          |　  　　/・|\n\
+          ￣￣￣￣￣￣￣￣￣￣￣￣| |￣￣￣￣￣￣|\n\
+          앗! 야생의 커밋이　　　　 |  | [▶ 확인한다](<${PR_URL}>)  |\n\
+          나타났다! 　　　　　　　  |  |　  무시한다  |\n\
+          "
+          fi
+
+          # Pull Request 닫힐 때 (병합/취소)
+          if [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.action }}" == "closed" ]]; then
+            if [[ "${{ github.event.pull_request.merged }}" == "true" ]]; then
+              MESSAGE="\
+          ## :white_check_mark: Pull Request Merged!\n\
+          　· 제목: \`${PR_TITLE}\`\n\
+          　· 작성자: \`${PR_USER}\`\n\
+          　· 🔗 [PR 바로가기](<${PR_URL}>)\n\
+                             　　　　ヽ　　　　 |　　　　 /　　　/　\n\
+                                     　\`　　　　ヽ　　i　　　/\n\
+           　　　               　ヽ\n\
+          　　*파아앗*　　　　　　　　　;' ':;,,　　　　 ,;'':;,\n\
+          　　　　　　ヽ　　　　　　;'　　 ':;,.,.,.,.,.,,,;'　　';,\n\
+          　　　　-‐　　　　　　   ,:'　　　　　　　　 　::::::::､\n\
+          　-＿　　　　　　　　,:' ／ 　 　　　　＼ 　 　::::::::',**ㅤ**\n\
+          　　　　　二　　　　:'　 ●　　　　　 ●　 　  ::::::::i.\n\
+          　　￣　　　　　　　i　 '''　(_人__)　　'''' 　　 ::::::::::i\n\
+          　　　　-‐　　　　　 :　 　　　　　　　　　 　::::::::i\n\
+          　　　　　　　　　　　':,､ 　　　　　 　 　 :::::::::: /\n\
+          　　　　／　　　　　　 ,:'　　　　　　　 : ::::::::::::':､**ㅤ**\n\
+          "
+            else
+              MESSAGE="\
+          ## :x: Pull Request Closed...\n\
+          ( ．．．．． )\n\
+          \n\
+          　　　　　/)─―ヘ\n\
+            　　　━／　　　　＼　　　　　　 · 제목: \`${PR_TITLE}\`\n\
+            　 ／　　　　●　　●丶　　　　   · 작성자: \`${PR_USER}\`\n\
+            　｜　　　　　　　▼　| (침묵)　    · 🔗 [PR 바로가기](<${PR_URL}>)\n\
+            　｜　　　　　　　亠ノ\n\
+            　 U￣U￣￣￣U￣￣U\n\
+          "
+            fi
+          fi
+
+          # PR, Issue 리뷰, 코멘트 이벤트
+          if [[ "${{ github.event_name }}" == "issue_comment" || "${{ github.event_name }}" == "pull_request_review_comment" || "${{ github.event_name }}" == "pull_request_review" ]]; then
+            TITLE="${PR_TITLE}${ISSUE_TITLE}"
+            USER="${REVIEW_USER}${COMMENT_USER}"
+            CONTENT="${REVIEW_BODY}${COMMENT_BODY}"
+            URL=${PR_URL}${ISSUE_URL}
+            if [[ -n "$CONTENT" ]]; then
+              MESSAGE="\
+            ## :pen_fountain: 코멘트가 달렸습니다!\n\
+            \n\
+            |￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣\n\
+            | · 제목: \`${TITLE}\`\n\
+            | · 작성자: \`${USER}\`\n\
+            | · 리뷰 내용: \`${CONTENT}\`\n\
+            | · 🔗 [코멘트 바로가기](<${URL}>)\n\
+            |\n\
+            ￣￣￣￣￣ヽ＿＿＿ノ￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣\n\
+            　　　　　　　Ｏ\n\
+            　　　　　　　o\n\
+            　　　　(∩\`・ω・)\n\
+            　　　＿/_ミつ/￣￣￣/\n\
+            　　　 　　 ＼/＿＿＿/\n\
+            "
+            fi
+          fi
+
+          # 메시지 전송
+          if [[ ! -z "$MESSAGE" ]]; then
+            curl -H "Content-Type: application/json" -X POST -d "{\"content\": \"$MESSAGE\"}" $DISCORD_WEBHOOK
+          fi
