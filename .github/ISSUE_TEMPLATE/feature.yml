@@ -1,0 +1,29 @@
+name: '기능 요청'
+description: '새로운 기능을 제안해 주세요.'
+type: Feature
+body:
+  - type: textarea
+    id: overview
+    attributes:
+      label: '🎯 배경 및 개요'
+      description: '왜 필요한지, 어떤 기능인지 설명해주세요'
+      placeholder: '예: 팀원들이 주간 업무 현황을 한눈에 파악하기 어려워 대시보드에 차트를 추가하려 함'
+    validations:
+      required: true
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: '📝 기능 상세'
+      value: |
+        **기능 상세**
+        -
+
+        **완료 조건**
+        -
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: '📎 참고 사항'
+      description: '스크린샷, 참고 링크, 관련 이슈 등'

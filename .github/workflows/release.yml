@@ -1,0 +1,67 @@
+name: Create GitHub Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'release:')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract version from PR title
+        id: version
+        run: |
+          TITLE="${{ github.event.pull_request.title }}"
+          VERSION=$(echo "$TITLE" | sed 's/release: //')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prBody = context.payload.pull_request.body || '';
+            const repoUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}`;
+
+            // Parse "### 📦 변경 사항" section from PR body
+            const sectionMatch = prBody.match(/###\s*📦\s*변경 사항\s*\n([\s\S]*?)(?=\n###|$)/);
+            const rawLines = sectionMatch ? sectionMatch[1].trim() : '';
+
+            // Fetch PR titles/authors and convert "#N" to "[title](url)"
+            const prNumbers = [...rawLines.matchAll(/#(\d+)/g)].map(m => parseInt(m[1]));
+            const prTitles = {};
+            const contributors = new Set();
+            await Promise.all(prNumbers.map(async n => {
+              try {
+                const { data } = await github.rest.pulls.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: n,
+                });
+                prTitles[n] = data.title;
+                if (data.user?.login) contributors.add(data.user.login);
+              } catch (_) {
+                prTitles[n] = `#${n}`;
+              }
+            }));
+            const changelog = rawLines
+              .replace(/#(\d+)/g, (_, n) => `[${prTitles[n]}](${repoUrl}/pull/${n})`);
+
+            if (contributors.size === 0) contributors.add(context.payload.pull_request.user.login);
+            const contributorList = [...contributors].map(c => `@${c}`).join('\n');
+            const body = `## Changelog\n\n${changelog}\n\n## Contributors\n\n${contributorList}`;
+
+            await github.rest.repos.createRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: '${{ steps.version.outputs.version }}',
+              name: '${{ steps.version.outputs.version }}',
+              body,
+              target_commitish: 'main',
+            });
