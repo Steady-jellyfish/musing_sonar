@@ -13,8 +13,9 @@ Execute all steps directly using Bash. Do not delegate to a subagent.
 
 - Commit style: `type(scope): 한국어 요약`
   Types: feat / fix / refactor / style / chore / docs / test / build / ci / perf
-- Branch strategy: feature/* → dev (squash merge) → main (squash merge)
-- Squash merge causes history divergence: always sync dev with main before release PR
+- Branch strategy: work branch → dev (squash merge) → main (merge commit, NOT squash)
+- Work branch prefix = commit type: feature / fix / refactor / docs / chore / ci / build / test / perf / style (+ hotfix / release reserved). Spaces → `-`; issue number may lead the name (`feature/162-readme-update`).
+- dev → main uses a merge commit so each dev commit (with its `(#N)`) stays in main history.
 - Repo: resolve with `gh repo view --json nameWithOwner`. Use gh CLI (already authenticated).
 - Versioning: v0.1, v0.2, ... v0.9, v0.10, v0.11, ... (minor +1 per release; v1.0 ONLY on explicit user command "공식 런칭" — never auto-increment to v1.0)
 - Labels must exist before use; create with: `gh label create <name>`

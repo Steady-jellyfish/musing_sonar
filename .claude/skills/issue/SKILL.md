@@ -49,9 +49,16 @@ Determine branch prefix from issue labels or title keywords:
 |---|---|
 | `bug`, `fix` | `fix/` |
 | `refactor` | `refactor/` |
+| `docs`, `documentation` | `docs/` |
+| `chore` | `chore/` |
+| `ci` | `ci/` |
+| `build` | `build/` |
+| `test` | `test/` |
+| `performance`, `perf` | `perf/` |
+| `style` | `style/` |
 | `hotfix` | `hotfix/` |
 | `release` | `release/` |
-| (default) | `feature/` |
+| `feature`, `enhancement`, (default) | `feature/` |
 
 Create a slug from the issue title: lowercase, spaces → hyphens, non-alphanumeric characters removed.
 
